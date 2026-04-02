@@ -1,0 +1,139 @@
+MCP Server Setup Instructions for Cursor
+==========================================
+
+This document outlines all the steps taken to connect the Expense Tracker MCP server with Cursor.
+
+PROJECT OVERVIEW
+================
+- Project: Expense Tracker MCP Server
+- Location: /home/jai/Desktop/Coding_Hub/MCP/
+- Main file: main.py
+- Database: SQLite (expense.db)
+- Framework: FastMCP
+
+CHANGES MADE TO CONNECT WITH CURSOR
+===================================
+
+1. FIXED PROJECT DEPENDENCIES
+   ---------------------------
+   File: pyproject.toml
+   Problem: The dependencies array was empty, missing the required 'fastmcp' package
+   Solution: Added 'fastmcp' to the dependencies list
+   
+   Before:
+   dependencies = []
+   
+   After:
+   dependencies = [
+       "fastmcp",
+   ]
+
+2. RESOLVED NAMING CONFLICTS
+   --------------------------
+   File: pyproject.toml
+   Problem: Project name "mcp" conflicted with the MCP protocol package
+   Solution: Changed project name to "expense-tracker-mcp"
+   
+   Before:
+   name = "mcp"
+   
+   After:
+   name = "expense-tracker-mcp"
+
+3. INSTALLED DEPENDENCIES
+   -----------------------
+   Command executed: pip install -e .
+   Result: Successfully installed all required packages including:
+   - fastmcp (2.12.4)
+   - All transitive dependencies (authlib, cyclopts, httpx, etc.)
+
+4. CREATED CURSOR MCP CONFIGURATION
+   ----------------------------------
+   File: /home/jai/.cursor/mcp.json
+   Created configuration to register the MCP server with Cursor:
+   
+   {
+     "mcpServers": {
+       "expense-tracker": {
+         "command": "python",
+         "args": ["/home/jai/Desktop/Coding_Hub/MCP/main.py"],
+         "env": {}
+       }
+     }
+   }
+
+5. VERIFIED SERVER FUNCTIONALITY
+   ------------------------------
+   Command executed: python main.py --help
+   Result: Server started successfully and displayed FastMCP banner
+   Confirmed: Server is ready to accept MCP connections
+
+AVAILABLE MCP TOOLS
+===================
+
+The server provides two main tools:
+
+1. add_expense
+   - Parameters: date (str), amount (float), category (str), subcategory (str, optional), note (str, optional)
+   - Purpose: Add new expense entries to the database
+   - Returns: Status and ID of created expense
+
+2. list_expenses
+   - Parameters: None
+   - Purpose: Retrieve all expenses from the database
+   - Returns: List of all expense records
+
+NEXT STEPS FOR USER
+==================
+
+1. RESTART CURSOR
+   - Close Cursor completely
+   - Reopen Cursor
+   - The MCP server should now be available
+
+2. VERIFY CONNECTION
+   - Check if "expense-tracker" appears in Cursor's MCP server list
+   - Look for MCP tools in the available tools section
+
+3. TEST THE SERVER
+   - Try natural language commands like:
+     * "Add a $25.50 expense for groceries today"
+     * "Show me all my expenses"
+     * "What's my total spending this month?"
+
+TROUBLESHOOTING
+===============
+
+If the server doesn't appear in Cursor:
+1. Check that the path in mcp.json is correct: /home/jai/Desktop/Coding_Hub/MCP/main.py
+2. Verify Python is accessible from the command line
+3. Ensure all dependencies are installed (run: pip install -e .)
+4. Check Cursor's logs for any error messages
+
+FILES MODIFIED
+==============
+
+1. /home/jai/Desktop/Coding_Hub/MCP/pyproject.toml
+   - Added fastmcp dependency
+   - Changed project name from "mcp" to "expense-tracker-mcp"
+
+2. /home/jai/.cursor/mcp.json
+   - Created new configuration file
+   - Registered expense-tracker server with Cursor
+
+FILES CREATED
+=============
+
+1. /home/jai/Desktop/Coding_Hub/MCP/expense.db (will be created automatically when first expense is added)
+2. /home/jai/Desktop/Coding_Hub/MCP/MCP_Setup_Instructions.txt (this file)
+
+TECHNICAL DETAILS
+=================
+
+- Server Framework: FastMCP 2.12.4
+- Transport: STDIO
+- Database: SQLite
+- Python Version: 3.13.7
+- Server Name: "Expense Tracker"
+
+The server runs as a subprocess of Cursor and communicates via STDIO using the MCP protocol.
